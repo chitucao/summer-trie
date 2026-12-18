@@ -19,11 +19,15 @@ public class BasicOperates {
     // 等于
     // hashMap O(1)
     public static final Operate HASH_MAP_EQ_OP = (childMap, property, value) -> {
-        Object key = mapperDictKey(property, value);
-        if (childMap.isEmpty() || Objects.isNull(key)) {
+        if (childMap.isEmpty() || Objects.isNull(value)) {
             return childMap;
         }
         Map result = (NodeFactoryRegistry.getInstance().getNodeFactory(property.nodeType()).newChildren());
+        Object key = mapperDictKey(property, value);
+        // 查询值不在字典中，没有匹配的节点
+        if (Objects.isNull(key)) {
+            return result;
+        }
         Node<?> childNode = childMap.get(key);
         if (Objects.nonNull(childNode)) {
             result.put(key, childNode);
@@ -118,15 +122,20 @@ public class BasicOperates {
         if (childMap.isEmpty() || Objects.isNull(key)) {
             return childMap;
         }
-        Set<?> keys = new HashSet<>((List) key);
+        Set<?> keys = mappedKeys((List) key);
+
+        if (Objects.isNull(keys)) {
+            return childMap;
+        }
+
+        Map result = NodeFactoryRegistry.getInstance().getNodeFactory(property.nodeType()).newChildren();
 
         if (keys.isEmpty()) {
-            return childMap;
+            return result;
         }
 
         // 优化单条数据的 in 操作：走 O(1) 的 HashMap.get
         if (keys.size() == 1) {
-            Map result = NodeFactoryRegistry.getInstance().getNodeFactory(property.nodeType()).newChildren();
             Object key1 = keys.iterator().next();
             Node<?> childNode = childMap.get(key1);
             if (Objects.nonNull(childNode)) {
@@ -158,11 +167,15 @@ public class BasicOperates {
     // 等于
     // treeMap O(logn)
     public static final Operate NAVIGABLE_MAP_EQ_OP = (childMap, property, value) -> {
-        Object key = mapperDictKey(property, value);
-        if (childMap.isEmpty() || Objects.isNull(key)) {
+        if (childMap.isEmpty() || Objects.isNull(value)) {
             return childMap;
         }
         Map result = (NodeFactoryRegistry.getInstance().getNodeFactory(property.nodeType()).newChildren());
+        Object key = mapperDictKey(property, value);
+        // 查询值不在字典中，没有匹配的节点
+        if (Objects.isNull(key)) {
+            return result;
+        }
         Node<?> childNode = childMap.get(key);
         if (Objects.nonNull(childNode)) {
             result.put(key, childNode);
@@ -260,13 +273,17 @@ public class BasicOperates {
         if (childMap.isEmpty() || Objects.isNull(key)) {
             return childMap;
         }
-        Set<?> keys = new HashSet<>((List) key);
+        Set<?> keys = mappedKeys((List) key);
 
-        if (keys.isEmpty()) {
+        if (Objects.isNull(keys)) {
             return childMap;
         }
 
         Map<Object, Node<?>> result = new TreeMap<>();
+
+        if (keys.isEmpty()) {
+            return result;
+        }
 
         // 优化单条数据的in操作
         if (keys.size() == 1) {
@@ -323,6 +340,20 @@ public class BasicOperates {
             return values.stream().map(property::mappingNodeKey).collect(Collectors.toList());
         }
         return property.mappingNodeKey((R) value);
+    }
+
+    /**
+     * in 查询的字典键集合
+     * -1.查询集合为空时返回 null，表示不过滤
+     * -2.不在字典中的值（字典键为 null）没有对应节点，直接去掉；全部不在字典中时返回空集合，表示查不到
+     */
+    private static Set<?> mappedKeys(List<?> keyList) {
+        if (keyList.isEmpty()) {
+            return null;
+        }
+        Set<Object> keys = new HashSet<>(keyList);
+        keys.remove(null);
+        return keys;
     }
 
     // 获取字典键对应的字典值
