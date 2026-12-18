@@ -1,0 +1,26 @@
+src/test/java/top/chitucao/summerframework/trie/TrieUnmappedValueQueryTest.java
+  s_044227025eb944::t_0175e01fde072e 1-108
+src/main/java/top/chitucao/summerframework/trie/operation/BasicOperates.java
+  s_044227025eb944::t_00189473fe46e6 170,174-178
+  s_044227025eb944::t_6313bfc325e5bb 276,278,284-286
+  s_044227025eb944::t_4dc2da25ce20ac 131-132,134
+  s_044227025eb944::t_77b47fa65bdbf3 22,26-30,135-136,287
+  s_044227025eb944::t_1927b68816f09a 125,127,133
+  s_044227025eb944::t_12a200df41b219 345-358
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a2f28113ab6f15f92793eef5ee60bc3d87382bc",
+  "prompts": {},
+  "sessions": {
+    "s_044227025eb944": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e55da31-1493-4fae-b1a6-48ffaebc344e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    }
+  }
+}
